@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTheme } from "./theme";
 
-/** WHICH LOGO THE APP SHOWS. "classic" = the original Fortress Oil & Gas Solutions logo (three outlined boxes + FORTRESS HELPDESK wordmark with a headset; `logo-classic-*.png`, 250x138).
+/** WHICH LOGO THE APP SHOWS. "classic" = the original Fortress Oil & Gas Solutions logo (three outlined boxes + FORTRESS HELPDESK wordmark with a headset; `logo-classic-*.png`, 221x68, cropped tight).
  *  "new" = the redesigned Fortress Oil & Gas Helpdesk logo (boxes behind a speech bubble; `logo-*.svg`), kept here until it is approved.
  *  To switch, change this one word here, copy the favicon files from `src/web/public/brand-new/` over the ones in `public/` (favicon.svg/.ico/png, apple-touch-icon, android-chrome), AND `LOGO_STYLE` in `src/server/emailLogo.ts` (the emails), then rebuild. */
 export const LOGO_STYLE: "classic" | "new" = "classic";
@@ -17,8 +17,8 @@ export function Logo({ theme, className = "h-10" }: { theme?: "light" | "dark"; 
     <img
       src={classic ? (t === "dark" ? "/logo-classic-dark.png" : "/logo-classic-light.png") : t === "dark" ? "/logo-dark.svg" : "/logo-light.svg"}
       alt={classic ? "Fortress Helpdesk" : "Fortress Oil & Gas Helpdesk"}
-      width={classic ? 250 : 680}
-      height={classic ? 138 : 217}
+      width={classic ? 221 : 680}
+      height={classic ? 68 : 217}
       className={`${className} w-auto select-none`}
       draggable={false}
     />
