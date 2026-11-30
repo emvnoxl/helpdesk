@@ -5,7 +5,7 @@ import { bodyLimit } from "hono/body-limit";
 import { type AppEnv } from "./auth";
 import { audit } from "./audit";
 import { config, sessionSecret } from "./config";
-import { DEFAULT_LOGO_PNG_B64 } from "./emailLogo";
+import { CLASSIC_LOGO_PNG_B64, DEFAULT_LOGO_PNG_B64, LOGO_STYLE } from "./emailLogo";
 import { BADGE_PNG_B64 } from "./emailIcons";
 import { BRAND_FIELDS, DEFAULT_BRAND, DEFAULT_KINDS, KINDS, diff, merge, sampleMail, validate, type Ctx, type Kind, type Mail, type Templates } from "./mailrender";
 import { getSetting, putSetting } from "./sla";
@@ -30,7 +30,7 @@ const LOGO_FILE = path.join(config.dataDir, "email-logo.png");
 export const hasCustomLogo = () => existsSync(LOGO_FILE);
 export function logoBytes(): Buffer {
   try { if (existsSync(LOGO_FILE)) return readFileSync(LOGO_FILE); } catch { /* fall back to the built-in one */ }
-  return Buffer.from(DEFAULT_LOGO_PNG_B64, "base64");
+  return Buffer.from(LOGO_STYLE === "classic" ? CLASSIC_LOGO_PNG_B64 : DEFAULT_LOGO_PNG_B64, "base64");
 }
 
 /** The notifier registers how to send one email now (the transport lives there). */

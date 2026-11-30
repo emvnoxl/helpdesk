@@ -1,18 +1,24 @@
 import { useId } from "react";
 import { useTheme } from "./theme";
 
+/** WHICH LOGO THE APP SHOWS. "classic" = the original Fortress Oil & Gas Solutions logo (three outlined boxes + FORTRESS HELPDESK wordmark with a headset; `logo-classic-*.png`, 250x138).
+ *  "new" = the redesigned Fortress Oil & Gas Helpdesk logo (boxes behind a speech bubble; `logo-*.svg`), kept here until it is approved.
+ *  To switch, change this one word here, copy the favicon files from `src/web/public/brand-new/` over the ones in `public/` (favicon.svg/.ico/png, apple-touch-icon, android-chrome), AND `LOGO_STYLE` in `src/server/emailLogo.ts` (the emails), then rebuild. */
+export const LOGO_STYLE: "classic" | "new" = "classic";
+
 /** Helpdesk logo: the Fortress Oil & Gas mark with the wordmark beside it, as SVG so it stays sharp at any size.
  *  With no `theme` it follows the app's light/dark mode (white wordmark on dark, navy on light).
  *  Pass `theme` for a logo that sits on an always-dark bar (e.g. the portal header). */
 export function Logo({ theme, className = "h-10" }: { theme?: "light" | "dark"; className?: string }) {
   const { mode } = useTheme();
   const t = theme ?? mode;
+  const classic = LOGO_STYLE === "classic";
   return (
     <img
-      src={t === "dark" ? "/logo-dark.svg" : "/logo-light.svg"}
-      alt="Fortress Oil & Gas Helpdesk"
-      width={680}
-      height={217}
+      src={classic ? (t === "dark" ? "/logo-classic-dark.png" : "/logo-classic-light.png") : t === "dark" ? "/logo-dark.svg" : "/logo-light.svg"}
+      alt={classic ? "Fortress Helpdesk" : "Fortress Oil & Gas Helpdesk"}
+      width={classic ? 250 : 680}
+      height={classic ? 138 : 217}
       className={`${className} w-auto select-none`}
       draggable={false}
     />
@@ -25,6 +31,18 @@ const BUBBLE = "M35 6h14a9 9 0 0 1 9 9v14a9 9 0 0 1-9 9H40l-9 7v-7.6C28 36.2 26 
  *  `onDark` uses the slightly brighter green and red that read better on a dark background. Every instance gets its own mask id. */
 export function BrandMark({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   const id = "bm" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  if (LOGO_STYLE === "classic") {
+    // the original mark: three outlined boxes stepping up, green, amber, red
+    return (
+      <svg viewBox="0 0 53 53" className={className} aria-hidden>
+        <g fill="none" strokeWidth="5" strokeLinejoin="round">
+          <rect x="5.5" y="18.5" width="17" height="29" rx="3.5" stroke={onDark ? "#00B862" : "#00A859"} />
+          <rect x="18.5" y="12.5" width="16" height="29" rx="3.5" stroke="#FFB400" />
+          <rect x="30.5" y="5.5" width="17" height="29" rx="3.5" stroke={onDark ? "#F23C43" : "#EE3239"} />
+        </g>
+      </svg>
+    );
+  }
   return (
     <svg viewBox="-2 -2 120.08 104" className={className} aria-hidden>
       <g transform="translate(-3.518 -9.045) scale(2.01005)">
