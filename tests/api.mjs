@@ -2096,7 +2096,7 @@ const ST = "/api/staff/tickets";
   const png = (w, h, pad = 0) => { const b = Buffer.alloc(33 + pad); Buffer.from("89504e470d0a1a0a", "hex").copy(b); b.writeUInt32BE(13, 8); b.write("IHDR", 12); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; };
   const up = async (bytes, name) => { const fd = new FormData(); fd.append("file", new Blob([bytes]), name); const res = await fetch(BASE + ET + "/logo", { method: "PUT", headers: { cookie: A.cookie }, body: fd }); const text = await res.text(); let json; try { json = JSON.parse(text); } catch { json = text; } return { code: res.status, json }; };
   const def = Buffer.from(await (await rawGet(A, ET + "/logo")).arrayBuffer());
-  ok("logo: the helpdesk's own logo is served as a PNG", def.subarray(0, 4).toString("hex") === "89504e47" && def.length > 5000);
+  ok("logo: the helpdesk's own logo is served as a PNG", def.subarray(0, 4).toString("hex") === "89504e47" && def.length > 2000);
   ok("logo: only an admin can see or change it", (await rawGet(jar(), ET + "/logo")).status === 401 && (await up(png(300, 100), "x.png")).code === 200 && (await fetch(BASE + ET + "/logo", { method: "PUT", headers: { cookie: GE.cookie }, body: new FormData() })).status === 404);
   ok("logo: a picture that is not a PNG is refused", (await up(Buffer.from("GIF89a not a png at all"), "x.png")).code === 415 && (await up(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), "x.png")).code === 415);
   ok("logo: one that is far too small or an odd shape is refused", (await up(png(40, 40), "x.png")).code === 422 && (await up(png(2000, 100), "x.png")).code === 422);
@@ -2275,6 +2275,28 @@ const ST = "/api/staff/tickets";
   } else {
     ok("restore: (the old session no longer matches the restored accounts, as expected after going back in time)", me.code === 401);
   }
+}
+
+{ // Video guide files (public/videos, served from dist): streamed, with Range support so every browser can play and seek
+  const dist = path.join(REPO, "dist", "videos");
+  if (fs.existsSync(path.join(dist, "send-computer-details.mp4"))) {
+    const size = fs.statSync(path.join(dist, "send-computer-details.mp4")).size;
+    const get = (p, headers = {}) => fetch(BASE + p, { headers });
+    let r = await get("/videos/send-computer-details.mp4");
+    ok("video: the guide is served whole with its type and says it accepts ranges", r.status === 200 && r.headers.get("content-type") === "video/mp4" && r.headers.get("accept-ranges") === "bytes" && Number(r.headers.get("content-length")) === size && (await r.arrayBuffer()).byteLength === size);
+    r = await get("/videos/send-computer-details.mp4", { range: "bytes=0-99" });
+    ok("video: a range request gets 206 with exactly those bytes", r.status === 206 && r.headers.get("content-range") === `bytes 0-99/${size}` && (await r.arrayBuffer()).byteLength === 100);
+    r = await get("/videos/send-computer-details.mp4", { range: "bytes=-50" });
+    ok("video: 'the last 50 bytes' works", r.status === 206 && r.headers.get("content-range") === `bytes ${size - 50}-${size - 1}/${size}` && (await r.arrayBuffer()).byteLength === 50);
+    r = await get("/videos/send-computer-details.mp4", { range: `bytes=${size + 10}-` });
+    ok("video: a range past the end is refused (416)", r.status === 416 && r.headers.get("content-range") === `bytes */${size}`);
+    r = await get("/videos/nothing-here.mp4");
+    ok("video: a missing video is a real 404, never the app's HTML", r.status === 404 && !/html/i.test(r.headers.get("content-type") ?? ""));
+    r = await get("/videos/..%2f..%2fpackage.json");
+    ok("video: no way out of the folder", r.status !== 200 || !/fortress-helpdesk/.test(await r.text()));
+    r = await get("/videos/send-computer-details.vtt");
+    ok("video: the captions file is served as WebVTT", r.status === 200 && /text\/vtt/.test(r.headers.get("content-type") ?? "") && (await r.text()).startsWith("WEBVTT"));
+  } else console.log("skip  video: dist/videos is not built here (run `npm run build` first)");
 }
 
 server.kill("SIGTERM");

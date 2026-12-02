@@ -392,3 +392,13 @@ html.theme-light { --color-neutral-400: #757575; }
 .ann-wrap > .ann-clip { min-height: 0; overflow: hidden; }
 .ann-wrap.ann-leaving { grid-template-rows: 0fr; opacity: 0; pointer-events: none; animation: none; }
 @media (prefers-reduced-motion: reduce) { .ann-wrap, .ann-wrap.ann-leaving { transition: none; animation: none; } }
+
+/* ---- the "Watch how" video card (HardwareHowTo.tsx): the picture drifts in on hover and the play button gives off a slow ring (opacity and transform only) ---- */
+.watch-card .watch-thumb { transition: transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.watch-card:hover .watch-thumb { transform: scale(1.07); }
+.watch-card:hover .watch-play { transform: scale(1.1); }
+.watch-play::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: var(--color-brand-green); animation: ping-ring 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .watch-play::before { animation: none; display: none; }
+  .watch-card .watch-thumb, .watch-card .watch-play { transition: none; }
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { collectBrowserInfo, deviceKey } from "./device";
 import { streamFor, useLive } from "./live";
+import { WatchHow } from "./HardwareHowTo";
 
 /* Home: a reminder for people who skipped "Tell IT about this computer" in the first-time setup. One button does the same thing as
    the setup step (the report file downloads, this card notices the report arriving). "Not now" hides it on this computer for two
@@ -75,6 +76,7 @@ export function HardwareNudge() {
           <button className="rounded-lg bg-brand-green px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 disabled:opacity-60" disabled={busy} onClick={() => void send()}>
             {busy ? "Preparing…" : "Send this computer's details"}
           </button>
+          <WatchHow />
           <button className="text-sm font-semibold text-neutral-500 hover:text-fg" onClick={later}>Not now</button>
         </div>
       ) : (
@@ -84,6 +86,7 @@ export function HardwareNudge() {
             <p className="text-neutral-600"><b>fortress-hardware-report</b> is in your browser's downloads. If the browser asks, choose <b>Keep</b>; if Windows says it "protected your PC", choose <b>More info</b> then <b>Run anyway</b>.</p>
           </div>
           <span className="inline-flex items-center gap-2.5 rounded-full bg-stone-100 px-3.5 py-2 text-sm font-semibold" role="status"><span className="now-dot" /> Waiting for this computer <span className="working-dots"><i /><i /><i /></span></span>
+          <WatchHow />
           <button className="text-sm font-semibold text-neutral-500 hover:text-fg" onClick={() => download(link.cmd_url)}>Download again</button>
         </div>
       )}

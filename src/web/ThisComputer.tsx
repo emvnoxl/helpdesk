@@ -3,6 +3,7 @@ import { api } from "./api";
 import { collectBrowserInfo, deviceKey } from "./device";
 import { useNotify } from "./notify";
 import { btn, card } from "./ui";
+import { WatchHow } from "./HardwareHowTo";
 
 interface Mine { reported: boolean; hardware_at: number | null; name: string | null; model: string | null }
 interface Link { cmd_url: string; command: string }
@@ -72,7 +73,10 @@ export function ThisComputer() {
           <p className="text-sm">IT only has the basics above. A browser can't see the make, model, serial number or disks.</p>
         )}
         {!link ? (
-          <button className={btn + " mt-3"} disabled={busy} onClick={() => void getLink()}>{busy ? "Preparing…" : mine?.reported ? "Send them again" : "Send hardware details to IT"}</button>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button className={btn} disabled={busy} onClick={() => void getLink()}>{busy ? "Preparing…" : mine?.reported ? "Send them again" : "Send hardware details to IT"}</button>
+            <WatchHow />
+          </div>
         ) : (
           <div className="mt-3 space-y-3 text-sm">
             <ol className="list-decimal space-y-1.5 pl-5">
@@ -83,6 +87,7 @@ export function ThisComputer() {
             <div className="flex flex-wrap items-center gap-2">
               <a className={btn + " no-underline"} href={link.cmd_url} download>Download hardware report</a>
               <button className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-stone-100" onClick={() => void copy()}>Copy a PowerShell command instead</button>
+              <WatchHow />
             </div>
             <p className="text-xs text-neutral-500">It collects: make and model, serial number, processor, memory, disks and free space, graphics, network addresses and Windows version. It does not read files, passwords or browsing. The link works for 24 hours. Windows only.</p>
           </div>

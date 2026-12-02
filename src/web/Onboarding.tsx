@@ -6,6 +6,7 @@ import { streamFor, useLive } from "./live";
 import { ThemeToggle } from "./ThemeToggle";
 import { btn } from "./ui";
 import { TourSlides } from "./Tour";
+import { WatchHow } from "./HardwareHowTo";
 
 /* First-time setup, shown once right after someone creates their account: a welcome, a one-minute tour of the app (Tour.tsx), the
    hardware report for this computer, and where to go next. A browser cannot run PowerShell, so the report is one click (the small file downloads by itself) plus opening that file;
@@ -156,6 +157,7 @@ export function Onboarding({ name, onFinish }: { name: string; onFinish: (goTo: 
                       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
                       {busy ? "Preparing…" : "Send this computer's details"}
                     </button>
+                    <div className="mt-3"><WatchHow className="!max-w-none" /></div>
                     <p className="mt-3 text-xs text-neutral-500">Takes about ten seconds. It reads specifications only: make and model, serial number, processor, memory, disks, graphics, network addresses and Windows version. Never your files, passwords or browsing.</p>
                   </>
                 ) : (
@@ -169,6 +171,7 @@ export function Onboarding({ name, onFinish }: { name: string; onFinish: (goTo: 
                       <span className="now-dot shrink-0" /> Waiting for this computer <span className="working-dots"><i /><i /><i /></span>
                       <span className="ml-auto text-xs font-normal text-neutral-500">this page continues by itself</span>
                     </div>
+                    <div className="mt-4"><WatchHow className="!max-w-none" /></div>
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
                       <button className={quiet} onClick={() => download(link.cmd_url)}>Download it again</button>
                       <button className={quiet} onClick={() => void copy()}>{copied ? "Copied. Paste it into PowerShell" : "Copy a PowerShell command instead"}</button>
